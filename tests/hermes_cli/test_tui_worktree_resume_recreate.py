@@ -44,6 +44,7 @@ def _quit_clean_session_with_history(tmp_path, monkeypatch):
     monkeypatch.setattr(session_worktree, 'create', lambda: wt_info)
     monkeypatch.setattr(main_tui_launch, '_make_tui_argv', lambda *_: (['node'], Path('.')))
     monkeypatch.setattr(main_tui_launch, '_print_tui_exit_summary', lambda *_: None)
+    monkeypatch.setattr('hermes_cli.worktree_sweep.live_process_pids', lambda *a, **k: {})
 
     def ink(_argv, cwd=None, env=None):
         with open_persistence(profile_scope()) as store:
@@ -185,7 +186,7 @@ async def test_resume_recreates_the_removed_classic_worktree(tmp_path, monkeypat
     repo = _repo(tmp_path)
     monkeypatch.chdir(repo)
     monkeypatch.setitem(cli.CLI_CONFIG, 'worktree_sync', False)
-    monkeypatch.setitem(sys.modules, 'model_tools', SimpleNamespace(get_tool_definitions=lambda **_: []))
+    monkeypatch.setitem(sys.modules, 'tools.schemas', SimpleNamespace(get_tool_definitions=lambda **_: []))
     monkeypatch.setattr(cli.atexit, 'register', lambda *_a, **_k: None)
     monkeypatch.setattr(cli, '_prune_stale_worktrees', lambda *_: None)
     monkeypatch.setattr(cli, '_maintain_pack_health', lambda *_: None)

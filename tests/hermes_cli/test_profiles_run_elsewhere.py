@@ -78,6 +78,17 @@ def test_one_plugin_cannot_take_over_or_clear_another_plugins_marker(root):
     assert pre.run_elsewhere("ops").plugin == "sandbox-plugin"
 
 
+def test_mark_publishes_the_marker_on_a_python_without_os_link(root, monkeypatch):
+    """Termux's bionic CPython has no ``os.link`` at all (#158513): the missing attribute takes
+    the same path as a filesystem without hard links."""
+    monkeypatch.delattr(os, "link", raising=False)
+
+    entry = pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
+
+    assert pre.run_elsewhere("ops").plugin == "sandbox-plugin"
+    assert [item.name for item in entry.path.parent.iterdir()] == ["ops.json"]
+
+
 @pytest.mark.parametrize("profile, plugin", [("../evil", "sandbox-plugin"), ("ops", ""), ("ops", None)])
 def test_mark_rejects_bad_profile_ids_and_plugin_names(root, profile, plugin):
     with pytest.raises(ValueError):
@@ -188,7 +199,7 @@ def test_worktree_sweep_reads_the_pins_of_a_marked_profile(root, tmp_path):
     import sqlite3
     import time
 
-    from tools import delegate_tool_resumable as resumable
+    from agent.subagents import resumable
 
     def record(db, sid, document, *, state, pinned):
         assert resumable._write(db, lambda ledger: resumable._upsert(
@@ -671,10 +682,13 @@ def test_a_marker_for_a_link_is_seen_when_the_folders_time_does_not_move(root, l
     every asking."""
     folder = pre.run_elsewhere_dir(root)
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
+    placeholder = folder / "linked.keep"
+    placeholder.write_text("{}", encoding="utf-8")
     assert not pre.home_runs_elsewhere(linked)
     before = os.stat(folder)
     marker = folder / "linked.json"
-    for change, expected in ((lambda: marker.write_text("{}", encoding="utf-8"), True), (marker.unlink, False)):
+    # Equal-length renames also preserve directory size on APFS.
+    for change, expected in ((lambda: placeholder.rename(marker), True), (lambda: marker.rename(placeholder), False)):
         change()
         os.utime(folder, ns=(before.st_atime_ns, before.st_mtime_ns))
         after = os.stat(folder)
