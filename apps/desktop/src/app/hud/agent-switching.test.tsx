@@ -100,7 +100,7 @@ it('opens two agents from a cold local HUD using real roster and navigation, the
     [2, '™', 'alpha'],
     [3, '£', 'beta']
   ] as const) {
-    act(() =>
+    await act(async () => {
       window.dispatchEvent(
         new KeyboardEvent('keydown', {
           code: `Digit${slot}`,
@@ -111,7 +111,7 @@ it('opens two agents from a cold local HUD using real roster and navigation, the
           cancelable: true
         })
       )
-    )
+    })
     await waitFor(() => expect(window.location.hash).toBe(`#${sessionRoute(`${name}-chat`)}`))
     expect($selectedStoredSessionId.get()).toBe(`${name}-chat`)
     expect(host.request).toHaveBeenCalledWith(

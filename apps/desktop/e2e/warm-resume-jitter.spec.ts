@@ -214,9 +214,7 @@ async function installRenderCounter(
     }
 
     const observer = new MutationObserver(records => {
-      if (state.stopped) {
-        return
-      }
+      if (state.stopped) {return}
       let batchAdded = 0
       for (const record of records) {
         state.mutations += 1
@@ -226,9 +224,7 @@ async function installRenderCounter(
       }
       if (batchAdded > 0) {
         currentBatch += batchAdded
-        if (flushTimer) {
-          clearTimeout(flushTimer)
-        }
+        if (flushTimer) {clearTimeout(flushTimer)}
         flushTimer = setTimeout(flush, 5)
       }
     })
@@ -304,7 +300,7 @@ async function waitForActiveTranscriptWithoutText(
 
 /** Stack an empty tab while leaving the current transcript mounted and warm. */
 async function openNewSessionTab(page: Page, priorText: string): Promise<void> {
-  await page.locator('[data-slot="sidebar"] button[aria-label="New session"]').first().click()
+  await page.locator('[data-slot="sidebar"] button[aria-label="New chat"]').first().click()
   await waitForActiveTranscriptWithoutText(page, priorText)
 }
 

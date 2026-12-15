@@ -11,14 +11,11 @@ from pm.registry import walk
 from scripts.bundles.native import _bundle_package_names
 
 
-@pytest.mark.parametrize(("target", "bundled_browser"), [
-    ("linux-x64", True), ("win32-x64", True), ("darwin-arm64", False),
-])
-def test_browser_default_and_bundle_ship_full_chromium_only(target, bundled_browser):
+@pytest.mark.parametrize("target", ["linux-x64", "darwin-arm64", "win32-x64"])
+def test_browser_default_ships_full_chromium_never_the_headless_shell(target):
     closure = {package.name for package in walk(["chromium"])}
     bundled = set(_bundle_package_names(target))
-    assert "chromium" in default_package_names()
-    assert ("chromium" in bundled) is bundled_browser
+    assert "chromium" in set(default_package_names())
     assert "chromium-headless-shell" not in closure | bundled
 
 

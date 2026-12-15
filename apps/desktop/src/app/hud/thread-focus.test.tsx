@@ -28,7 +28,7 @@ function Harness() {
 }
 
 afterEach(() => {
-  document.getSelection()?.removeAllRanges()
+  window.document.getSelection()?.removeAllRanges()
 })
 
 it('allows transcript selection and holds the band after mouse-up until the selection clears', () => {
@@ -44,18 +44,18 @@ it('allows transcript selection and holds the band after mouse-up until the sele
 
   act(() => {
     screen.getByLabelText('Message').blur()
-    const range = document.createRange()
+    const range = window.document.createRange()
     range.selectNodeContents(message)
-    document.getSelection()?.addRange(range)
-    document.dispatchEvent(new Event('selectionchange'))
+    window.document.getSelection()?.addRange(range)
+    window.document.dispatchEvent(new Event('selectionchange'))
   })
   fireEvent.pointerUp(window)
-  expect(document.getSelection()?.toString()).toBe(response)
+  expect(window.document.getSelection()?.toString()).toBe(response)
   expect(root.hasAttribute('data-hud-reading')).toBe(true)
 
   act(() => {
-    document.getSelection()?.removeAllRanges()
-    document.dispatchEvent(new Event('selectionchange'))
+    window.document.getSelection()?.removeAllRanges()
+    window.document.dispatchEvent(new Event('selectionchange'))
   })
   expect(root.hasAttribute('data-hud-reading')).toBe(false)
 })
@@ -77,7 +77,7 @@ it('keeps the transcript engaged when its Copy button takes focus and copies thr
     fireEvent.click(copy)
     await waitFor(() => expect(writeClipboard).toHaveBeenCalledWith(response))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
-    act(() => window.dispatchEvent(new Event('blur')))
+    await act(async () => { window.dispatchEvent(new Event('blur')) })
     expect(root.hasAttribute('data-hud-reading')).toBe(false)
     await waitFor(() => expect(setFrost).toHaveBeenLastCalledWith(false))
   } finally {
