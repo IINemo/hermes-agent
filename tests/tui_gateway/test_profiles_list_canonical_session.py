@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.context_compressor import MODEL_ONLY_DISPLAY_METADATA_KEY
+from session_rules.turns import MODEL_ONLY_DISPLAY_METADATA_KEY
 
 import tui_gateway.server as srv
 from persistence.conversation.messages import ConversationRequest, TranscriptView
