@@ -1154,16 +1154,11 @@ export function useRoster(options: { poll?: boolean } = {}) {
   return useQuery(rosterQueryOptions(useValue(host.state.connectionId), options))
 }
 
-/** Fill the live connection's roster cache entry without mounting the Bots
- *  pane. `useRoster` is the only `host.agents()` caller and the pane its only
- *  mount, so a launch that never opened it left the composer's synchronous
- *  readers blind to every other connection; the middleware's fallback asked
- *  the ACTIVE gateway for profiles.list, which cannot enumerate them (#94018).
- *  One fetch, no polling — the pane owns the refresh while open. Never throws. */
+/** Prime the roster once without opening the Bots pane. The active gateway
+ *  alone cannot list other connections for the composer (#94018).
+ *  Leave polling to the pane and let callers fall back if the fetch fails. */
 export async function primeRoster(): Promise<void> {
-  // null is a real local-window identity, shared with useRoster and the
-  // connection guard in fetchRosterSnapshot. Replacing it with "local"
-  // makes a cold HUD reject its own request before it ever reaches the gateway.
+  // Keep the local window's null key so a cold HUD passes the connection guard.
   const connectionId = host.state.connectionId?.get?.() ?? null
 
   try {
