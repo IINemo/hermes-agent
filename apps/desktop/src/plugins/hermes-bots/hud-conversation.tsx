@@ -40,7 +40,7 @@ function HudConversationPicker({ onSelect }: Required<HudConversationProps>) {
   const metaByName = useValue($botMeta)
   // Share the roster cache and its refreshes without adding a background poll
   // to the HUD, which stays mounted while hidden.
-  const { data, isPending, isError, refetch } = useRoster({ poll: false })
+  const { data, isPending, isError, refetch } = useRoster({ pollMs: false })
   const b = useBots()
 
   // Session-owned scope also identifies a just-created bot chat before the
